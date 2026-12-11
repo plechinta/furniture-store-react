@@ -1,0 +1,31 @@
+using FurnitureStore.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace FurnitureStore.Api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Product> Products => Set<Product>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+
+        modelBuilder.Entity<Category>( e =>
+        {
+            e.Property(c => c.Name).HasMaxLength(100);
+            e.Property(c => c.Slug).HasMaxLength(100);
+            e.HasIndex(c => c.Slug).IsUnique();
+            e.HasData(SeedData.Categories);
+        });
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.Property(p => p.Title).HasMaxLength(200);
+            e.Property(p => p.Series).HasMaxLength(100);
+            e.Property(p => p.QualityLevel).HasPrecision(10, 2);
+            e.Property(p => p.Description).HasPrecision(10, 2);
+            e.HasOne<Category>().WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasData(SeedData.Products);
+        });
+    }
+}
